@@ -1,0 +1,20 @@
+// Renovate settings specific to this repository. The settings shared across
+// the manaelproxy organization come from the preset in manaelproxy/.github.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "github>manaelproxy/.github//renovate-config/default.json5",
+    "helpers:disableTypesNodeMajor",
+    ":widenPeerDependencies",
+  ],
+  packageRules: [
+    {
+      description: "Keep @fortawesome/fontawesome-free on v6 because Docsy does not support v7 yet",
+      matchPackageNames: ["@fortawesome/fontawesome-free"],
+      allowedVersions: "<7",
+    },
+  ],
+  // Not combined with a value from the preset: a repository that sets this
+  // array replaces it, so the full list is kept here.
+  postUpdateOptions: ["gomodTidy", "pnpmDedupe"],
+}

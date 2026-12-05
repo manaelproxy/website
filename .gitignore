@@ -1,0 +1,11 @@
+/.hugo_build.lock
+/.pnpm-store/
+/.wrangler/
+/node_modules/
+/packages/hugoautogen/
+/public/
+/resources/
+
+# Claude Code
+/.claude/settings.local.json
+/.claude/worktrees/
