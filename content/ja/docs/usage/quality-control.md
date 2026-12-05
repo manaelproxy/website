@@ -10,7 +10,7 @@ Manael はクライアントが `q` クエリパラメーターを通じて変�
 画像 URL に `q` クエリパラメーターを追加して、目的のエンコード品質を指定します。値は `1` から `100` の整数で、値が高いほど品質が良くなりますがファイルサイズも大きくなります。
 
 ```console
-curl -sI -H "Accept: image/webp" "http://localhost:8080/image.jpg?q=80"
+curl -s -o /dev/null -D - -H "Accept: image/webp" "http://localhost:8080/image.jpg?q=80"
 ```
 
 ## 有効な範囲 {#valid-range}
@@ -20,19 +20,23 @@ curl -sI -H "Accept: image/webp" "http://localhost:8080/image.jpg?q=80"
 - `1` 未満の値は `1` として扱われます。
 - `100` を超える値は `100` として扱われます。
 
+整数でない値や、`webp` と `avif` 以外のフォーマット名は無視されます。
+
+Manael は `q` パラメーターを常に取り除いてからアップストリームサーバーへリクエストを転送します。また、`q` は Manael が変換するレスポンスにだけ適用され、元のフォーマットのまま返される画像は再エンコードされません。
+
 ## フォーマット別の品質指定 {#format-specific}
 
 `フォーマット:値` 構文を使用して特定の出力フォーマットを対象にすることができます。複数のフォーマット別の値はカンマ区切りリストで `q` パラメーターにまとめることができます。
 
 ```console
 # WebP のみ品質を指定する
-curl -sI -H "Accept: image/webp" "http://localhost:8080/image.jpg?q=webp:75"
+curl -s -o /dev/null -D - -H "Accept: image/webp" "http://localhost:8080/image.jpg?q=webp:75"
 
 # WebP と AVIF それぞれの品質を個別に指定する
-curl -sI -H "Accept: image/avif,image/webp" "http://localhost:8080/image.jpg?q=webp:80,avif:50"
+curl -s -o /dev/null -D - -H "Accept: image/avif,image/webp" "http://localhost:8080/image.jpg?q=webp:80,avif:50"
 
 # 汎用品質と WebP 固有のオーバーライドを組み合わせる
-curl -sI -H "Accept: image/webp" "http://localhost:8080/image.jpg?q=70,webp:85"
+curl -s -o /dev/null -D - -H "Accept: image/webp" "http://localhost:8080/image.jpg?q=70,webp:85"
 ```
 
 | 構文                 | 説明                                             |
@@ -53,7 +57,7 @@ curl -sI -H "Accept: image/webp" "http://localhost:8080/image.jpg?q=70,webp:85"
 
 ### サーバーレベルのデフォルト品質
 
-`MANAEL_DEFAULT_QUALITY` 環境変数を設定することで、オペレーターが組み込みのデフォルト値を上書きできます。この値は、クライアントが `q` パラメーターでフォーマット別のオーバーライドを指定しない限り、すべてのフォーマットに適用されます。
+`MANAEL_DEFAULT_QUALITY` 環境変数に `1` から `100` の整数を設定することで、オペレーターが組み込みのデフォルト値を上書きできます。この値は、リクエストが `q` パラメーターで全フォーマット共通または出力フォーマット向けの品質を指定しない限り、すべてのフォーマットに適用されます。
 
 ```console
 MANAEL_DEFAULT_QUALITY=75 manael -http=:8080 -upstream_url=http://localhost:9000

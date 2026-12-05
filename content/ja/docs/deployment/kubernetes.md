@@ -30,7 +30,7 @@ spec:
         spec:
             containers:
                 - name: manael
-                  image: ghcr.io/manaelproxy/manael:3
+                  image: ghcr.io/manaelproxy/manael:3.2
                   ports:
                       - containerPort: 8080
                   env:
@@ -45,6 +45,14 @@ spec:
                       limits:
                           cpu: "1000m"
                           memory: "1Gi"
+                  livenessProbe:
+                      httpGet:
+                          path: /_health
+                          port: 8080
+                  readinessProbe:
+                      httpGet:
+                          path: /_health
+                          port: 8080
 ---
 apiVersion: v1
 kind: Service
@@ -58,6 +66,8 @@ spec:
           port: 80
           targetPort: 8080
 ```
+
+プローブには、アップストリームサーバーに問い合わせずに応答する Manael の `/_health` エンドポイントを使用しています。
 
 次のコマンドでマニフェストを適用します。
 

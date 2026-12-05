@@ -5,13 +5,21 @@ weight: 10
 
 ## Docker を使う {#using-docker}
 
-Manael は [Docker](https://www.docker.com/) で動かすことを推奨しています。Manael の Docker イメージは [GitHub Container Registry (GHCR)](https://github.com/manaelproxy/manael/pkgs/container/manael) で公開されています。
+Manael は [Docker](https://www.docker.com/) で動かすことを推奨しています。Docker イメージは [GitHub Container Registry (GHCR)](https://github.com/manaelproxy/manael/pkgs/container/manael) で公開されており、libvips を同梱しているためホストに追加でインストールするものはありません。
 
-Manael を Docker を使って動かす場合は `docker pull ghcr.io/manaelproxy/manael:latest` コマンドで取得してください。Docker を使うことによって既存の環境に不必要なファイルを増やさずに最新版の Manael が使えるようになります。
+各リリースには完全なバージョン（例: `3.2.3`）、マイナーバージョン（`3.2`）、`latest` のタグが付きます。`3` のようなメジャーバージョンだけのタグはありません。本番環境では、タグを変更したときにだけ更新されるようマイナーバージョンか完全なバージョンを指定してください。
+
+```console
+docker run --rm -p 8080:8080 \
+  -e MANAEL_UPSTREAM_URL=https://storage.example.com \
+  ghcr.io/manaelproxy/manael:3.2
+```
 
 ## ビルド済みバイナリを使う {#using-a-built-binary}
 
-64 ビット版の GNU/Linux を対象にしてビルドされた Manael をダウンロードできます。
+ビルド済みバイナリは x86_64 と arm64 の GNU/Linux 向け、および Apple シリコン (arm64) の macOS 向けに公開されています。
+
+バイナリは libvips を動的にリンクしているため、ホストに libvips の共有ライブラリが必要です。たとえば Ubuntu 24.04 や Debian 13 では `sudo apt-get install -y libvips42t64`、macOS では `brew install vips` でインストールします。Linux 向けバイナリは Ubuntu 24.04 でビルドされているため、同じかより新しい glibc を持つディストリビューションが必要です。それより古い環境では Docker を使うか、ソースコードからビルドしてください。
 
 ### 1. ディレクトリを作る {#create-a-working-directory}
 
@@ -24,7 +32,7 @@ cd manael
 
 ### 2. ダウンロード {#download}
 
-[リリースページ](https://github.com/manaelproxy/manael/releases)から最新の Manael リリースをダウンロードして 1. で作ったディレクトリに展開します。
+GitHub の[リリースページ](https://github.com/manaelproxy/manael/releases)から利用するプラットフォーム向けのアーカイブをダウンロードし、1. で作ったディレクトリに展開します。`v3.x.y` は使用するバージョンに、`Linux_x86_64` は必要に応じて `Linux_arm64` や `Darwin_arm64` に置き換えてください。
 
 ```console
 wget https://github.com/manaelproxy/manael/releases/download/v3.x.y/manael_v3.x.y_Linux_x86_64.tar.gz
@@ -41,16 +49,12 @@ sudo install manael /usr/local/bin
 
 ## ソースコードからビルド {#build-from-source}
 
-Manael のソースコードは [GitHub](https://github.com/manaelproxy/manael) にホストされています。Manael は [Go](https://golang.org/) で書かれていて、`go` コマンドを使って簡単にビルドできます。
-
-Manael をソースからビルドするには Go 1.26 以降が必要です。
-
-ビルドには [libvips](https://www.libvips.org/) の開発用ヘッダーが必要です。`go build` を実行する前にインストールしてください。
+Manael のソースコードは [GitHub](https://github.com/manaelproxy/manael) にホストされており、[Go](https://go.dev/) で書かれています。ビルドには Go 1.26 以降、[Git](https://git-scm.com/)、cgo 用の C コンパイラー、[libvips](https://www.libvips.org/) の開発用ヘッダーが必要です。
 
 Debian/Ubuntu の場合:
 
 ```console
-sudo apt-get install -y libvips-dev
+sudo apt-get install -y build-essential libvips-dev
 ```
 
 macOS (Homebrew) の場合:
@@ -59,6 +63,10 @@ macOS (Homebrew) の場合:
 brew install vips
 ```
 
+リポジトリをクローンし、`manael` コマンドをビルドします。
+
 ```console
-go build -o manael cmd/manael/main.go
+git clone https://github.com/manaelproxy/manael.git
+cd manael
+go build -o manael ./cmd/manael
 ```

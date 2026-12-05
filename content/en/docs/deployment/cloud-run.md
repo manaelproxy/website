@@ -3,13 +3,15 @@ title: Google Cloud Run
 weight: 32
 ---
 
-Cloud Run is a good fit for Manael because it scales to zero and handles traffic spikes automatically. Since AVIF conversion is CPU-intensive, allocate at least 1 GiB of memory to avoid out-of-memory errors.
+Cloud Run is a good fit for Manael because it scales to zero and handles traffic spikes automatically. Image conversion, AVIF encoding in particular, needs both CPU and memory, so allocate at least 1 GiB of memory to avoid out-of-memory errors.
+
+Cloud Run tells the container which port to listen on through the `PORT` environment variable, and Manael uses it, so no `-http` flag is needed.
 
 Deploy Manael to Cloud Run with the `gcloud` CLI:
 
 ```console
 gcloud run deploy manael \
-  --image ghcr.io/manaelproxy/manael:3 \
+  --image ghcr.io/manaelproxy/manael:3.2 \
   --region us-central1 \
   --platform managed \
   --allow-unauthenticated \

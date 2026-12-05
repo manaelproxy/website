@@ -13,4 +13,4 @@ Use the pages below depending on what you want to do:
 - [Image Resizing](image-resizing/) for `w`, `h`, and `fit` query parameters.
 - [Quality Control](quality-control/) for the `q` query parameter and default encoding quality.
 - [Post-processing Hook](post-processing/) for custom handling after a successful image conversion.
-- [Configuration](configuration/) for environment-variable-based runtime configuration.
+- [Configuration](configuration/) for every command-line flag and environment variable.

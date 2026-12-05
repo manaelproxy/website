@@ -3,7 +3,47 @@ title: Post-processing Hook
 weight: 55
 ---
 
-Manael v3.1 adds Go API hooks for custom processing after image conversion. Use `WithPostProcessor` when you embed Manael as a library and need to inspect, cache, replace, or augment the converted bytes before they are sent to the client. Use `WithRequestPostProcessor` when that processing also needs request-scoped state.
+Manael provides Go API hooks for custom processing after image conversion. Use `WithPostProcessor` (added in v3.1) when you embed Manael as a library and need to inspect, cache, replace, or augment the converted bytes before they are sent to the client. Use `WithRequestPostProcessor` (added in v3.2) when that processing also needs request-scoped state, and `WithResponseHeaderProcessor` (added in v3.2) to set response headers from the final payload.
+
+## Embedding Manael {#embedding}
+
+Add the module to your Go project:
+
+```console
+go get manael.org/x/manael/v3
+```
+
+`NewServeProxy` returns an `http.Handler` that proxies to the given upstream URL. The following program is a minimal server with a post-processing hook:
+
+```go
+package main
+
+import (
+	"log"
+	"net/http"
+	"net/url"
+
+	"manael.org/x/manael/v3"
+)
+
+func main() {
+	upstreamURL, err := url.Parse("http://localhost:9000")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	proxy := manael.NewServeProxy(upstreamURL,
+		manael.WithAVIFEnabled(true),
+		manael.WithPostProcessor(func(data []byte) ([]byte, error) {
+			return data, nil
+		}),
+	)
+
+	log.Fatal(http.ListenAndServe(":8080", proxy))
+}
+```
+
+The `MANAEL_*` environment variables configure the `manael` command. When you embed the library, pass the equivalent options, such as `WithAVIFEnabled`, `WithResizeEnabled`, `WithMaxImageSize`, and `WithDefaultQuality`, to `NewServeProxy` instead.
 
 ## When the hook runs {#when-it-runs}
 
@@ -66,7 +106,7 @@ proxy := manael.NewServeProxy(upstreamURL,
 
 ## Error handling {#error-handling}
 
-If the hook returns an error, Manael logs the failure and falls back to the original upstream response instead of sending a partially processed result. This keeps request handling safe even when custom logic fails.
+If any of these hooks returns an error, Manael logs the failure and falls back to the original upstream response, including its original headers, instead of sending a partially processed result. This keeps request handling safe even when custom logic fails.
 
 ## Important behavior {#behavior-notes}
 

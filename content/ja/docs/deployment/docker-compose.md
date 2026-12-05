@@ -10,7 +10,7 @@ Docker Compose は、Manael をローカルの画像サーバーと一緒に動�
 ```yaml
 services:
     manael:
-        image: ghcr.io/manaelproxy/manael:3
+        image: ghcr.io/manaelproxy/manael:3.2
         ports:
             - "8080:8080"
         environment:

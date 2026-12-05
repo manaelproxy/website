@@ -36,4 +36,4 @@ Manael now requires Go 1.25 or later when you build from source or embed it as a
 
 ## Learn more
 
-See the new documentation page for the post-processing hook and check the release notes for the full change set in v3.1.
+See the [post-processing hook documentation]({{< relref "post-processing" >}}) and check the [release notes](https://github.com/manaelproxy/manael/releases/tag/v3.1.0) for the full change set in v3.1.
