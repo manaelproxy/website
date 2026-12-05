@@ -14,7 +14,7 @@
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
-    "@fortawesome/fontawesome-free": "6.7.2",
+    "@fortawesome/fontawesome-free": "7.3.1",
     "autoprefixer": "10.7.1",
     "bootstrap": "5.3.9",
     "lefthook": "2.2.4",
