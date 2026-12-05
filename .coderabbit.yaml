@@ -8,7 +8,7 @@
 language: en-US
 
 tone_instructions: >-
-  Be concise and technical. No praise. Focus on bugs, security, broken links, documentation that contradicts Manael's behavior, and policy violations. Skip style nits and anything oxlint already catches. Keep code identifiers, paths, and commands as-is.
+  Be concise and technical. No praise. Focus on bugs, security, broken links, docs that contradict Manael's behavior, and policy violations. Skip style nits and anything oxlint already catches. Keep code identifiers, paths, and commands as-is.
 
 reviews:
   profile: assertive
