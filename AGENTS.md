@@ -40,11 +40,11 @@ Commits before this repository was split back out of manaelproxy/manael refer to
 
 Run the checks for what changed, from the repository root, and do not describe an unrun command as passing.
 
-| Changed area                       | Command                                    |
-| ---------------------------------- | ------------------------------------------ |
-| Site content, layouts, Hugo config | `pnpm build`                               |
-| Worker (`src/`)                    | `pnpm test`                                |
-| Markdown, JSON, YAML, TypeScript   | `pnpm format-check` (`pnpm format` to fix) |
+| Changed area                          | Command                                    |
+| ------------------------------------- | ------------------------------------------ |
+| Site content, layouts, Hugo config    | `pnpm build`                               |
+| Worker (`src/`), scripts (`scripts/`) | `pnpm test`                                |
+| Markdown, JSON, YAML, TypeScript      | `pnpm format-check` (`pnpm format` to fix) |
 
 ## Build requirements
 
