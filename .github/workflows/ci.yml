@@ -70,3 +70,7 @@ jobs:
           require-lockfile: true
       - name: Build
         run: pnpm build
+      # The DocSearch workflow indexes main from this build: check that the
+      # pages still yield records before a change to them is merged.
+      - name: Check the DocSearch records
+        run: pnpm docsearch --dry-run

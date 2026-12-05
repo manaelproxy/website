@@ -1,0 +1,52 @@
+name: DocSearch
+
+# Rebuilds the Algolia index the site's search box reads from the pages Hugo
+# builds, each time main changes.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A later run indexes a later commit, so an earlier one still running is
+# cancelled rather than left to replace the index after it.
+concurrency:
+  group: docsearch
+  cancel-in-progress: true
+
+jobs:
+  index:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+
+    env:
+      # renovate: datasource=github-releases depName=gohugoio/hugo versioning=semver-coerced
+      HUGO_VERSION: 0.171.0
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Hugo Modules (the Docsy theme) are fetched with Go.
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27"
+          cache-dependency-path: go.sum
+      - name: Install Hugo
+        run: |
+          curl -fsSL https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz -o /tmp/hugo.tgz
+          tar -xzf /tmp/hugo.tgz -C /tmp hugo
+          install -m 0755 /tmp/hugo /usr/local/bin/hugo
+          rm -f /tmp/hugo /tmp/hugo.tgz
+      - name: Set up pnpm and Node.js, and install dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@26
+          cache: true
+          require-lockfile: true
+      - name: Build
+        run: pnpm build
+      - name: Replace the records in the index
+        run: pnpm docsearch
+        env:
+          ALGOLIA_API_KEY: ${{ secrets.ALGOLIA_API_KEY }}
+          ALGOLIA_APPLICATION_ID: ${{ vars.ALGOLIA_APPLICATION_ID }}

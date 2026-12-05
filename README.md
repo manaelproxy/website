@@ -9,7 +9,13 @@ Building needs Hugo, Go (for Hugo Modules), Node.js, and pnpm. The devcontainer 
 ```console
 pnpm install
 pnpm build   # build the site into public/
-pnpm test    # test the Worker
+pnpm test    # test the Worker and scripts
+```
+
+The site's search box reads an Algolia DocSearch index, which the DocSearch workflow rebuilds from the built pages on each push to `main`. To count the records it would send, page by page, without sending them (after `pnpm build`):
+
+```console
+pnpm docsearch --dry-run
 ```
 
 To serve the site and the Worker locally:
