@@ -3,13 +3,15 @@ title: Google Cloud Run
 weight: 32
 ---
 
-Cloud Run はトラフィックに応じて自動でスケールするため、Manael との相性が良いプラットフォームです。AVIF 変換は CPU 負荷が高いため、メモリ不足エラーを防ぐために少なくとも 1 GiB のメモリを割り当てることを推奨します。
+Cloud Run はトラフィックに応じて自動でスケールし、リクエストがないときはインスタンスを 0 まで減らせるため、Manael との相性が良いプラットフォームです。画像変換、特に AVIF エンコードは CPU とメモリの両方を必要とするため、メモリ不足エラーを防ぐために少なくとも 1 GiB のメモリを割り当てることを推奨します。
+
+Cloud Run は待ち受けるポートを `PORT` 環境変数でコンテナに伝え、Manael はこれを使用するため、`-http` フラグは不要です。
 
 `gcloud` CLI を使って Cloud Run に Manael をデプロイします。
 
 ```console
 gcloud run deploy manael \
-  --image ghcr.io/manaelproxy/manael:3 \
+  --image ghcr.io/manaelproxy/manael:3.2 \
   --region us-central1 \
   --platform managed \
   --allow-unauthenticated \

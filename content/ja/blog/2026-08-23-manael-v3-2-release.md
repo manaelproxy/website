@@ -46,4 +46,4 @@ proxy := manael.NewServeProxy(upstreamURL,
 
 ## 詳細
 
-ポストプロセッサーフックのドキュメントと、v3.2 の変更内容をあわせて確認してください。
+[ポストプロセッサーフックのドキュメント]({{< relref "post-processing" >}})と、[リリースノート](https://github.com/manaelproxy/manael/releases/tag/v3.2.0)で v3.2 の変更内容をあわせて確認してください。

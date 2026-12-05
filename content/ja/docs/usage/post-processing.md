@@ -3,7 +3,47 @@ title: ポストプロセッサーフック
 weight: 55
 ---
 
-Manael v3.1 では、画像変換の後段で独自処理を差し込める Go API フックが追加されました。Manael をライブラリとして組み込み、変換済みバイト列を送信前に確認、キャッシュ、置換、加工したい場合は `WithPostProcessor` を使用します。リクエスト単位の状態も必要な場合は `WithRequestPostProcessor` を使用します。
+Manael には、画像変換の後段で独自処理を差し込める Go API フックがあります。Manael をライブラリとして組み込み、変換済みバイト列を送信前に確認、キャッシュ、置換、加工したい場合は `WithPostProcessor`（v3.1 で追加）を使用します。リクエスト単位の状態も必要な場合は `WithRequestPostProcessor`（v3.2 で追加）を、最終ペイロードに基づいてレスポンスヘッダーを設定する場合は `WithResponseHeaderProcessor`（v3.2 で追加）を使用します。
+
+## Manael を組み込む {#embedding}
+
+Go プロジェクトにモジュールを追加します。
+
+```console
+go get manael.org/x/manael/v3
+```
+
+`NewServeProxy` は、指定したアップストリーム URL へプロキシする `http.Handler` を返します。次のプログラムは、ポストプロセッサーフックを設定した最小構成のサーバーです。
+
+```go
+package main
+
+import (
+	"log"
+	"net/http"
+	"net/url"
+
+	"manael.org/x/manael/v3"
+)
+
+func main() {
+	upstreamURL, err := url.Parse("http://localhost:9000")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	proxy := manael.NewServeProxy(upstreamURL,
+		manael.WithAVIFEnabled(true),
+		manael.WithPostProcessor(func(data []byte) ([]byte, error) {
+			return data, nil
+		}),
+	)
+
+	log.Fatal(http.ListenAndServe(":8080", proxy))
+}
+```
+
+`MANAEL_*` 環境変数は `manael` コマンドの設定です。ライブラリとして組み込む場合は、代わりに `WithAVIFEnabled`、`WithResizeEnabled`、`WithMaxImageSize`、`WithDefaultQuality` などの対応するオプションを `NewServeProxy` に渡してください。
 
 ## フックが実行されるタイミング {#when-it-runs}
 
@@ -66,7 +106,7 @@ proxy := manael.NewServeProxy(upstreamURL,
 
 ## エラーハンドリング {#error-handling}
 
-フックがエラーを返した場合、Manael は失敗をログに記録し、加工途中の結果ではなく元のアップストリームレスポンスへフォールバックします。これにより、独自ロジックが失敗しても安全にリクエスト処理を継続できます。
+いずれかのフックがエラーを返した場合、Manael は失敗をログに記録し、加工途中の結果ではなく、元のヘッダーを含む元のアップストリームレスポンスへフォールバックします。これにより、独自ロジックが失敗しても安全にリクエスト処理を継続できます。
 
 ## 挙動上の注意点 {#behavior-notes}
 

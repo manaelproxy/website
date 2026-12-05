@@ -5,6 +5,8 @@ weight: 20
 
 This page describes the image formats that Manael can accept as input and the output formats it produces.
 
+Manael identifies the input format from the `Content-Type` header of the upstream response, not from the file extension. Responses of any other type, including images that are already WebP or AVIF, are passed through unchanged.
+
 ## Conversion table {#conversion-table}
 
 | Input format | Output format                | Notes                                            |
@@ -13,13 +15,13 @@ This page describes the image formats that Manael can accept as input and the ou
 | PNG          | WebP                         | AVIF output is intentionally disabled for PNG    |
 | APNG         | Pass-through (original APNG) | Conversion is skipped to preserve animation data |
 | Animated GIF | Pass-through (original GIF)  | Conversion is skipped to preserve animation data |
-| Static GIF   | WebP                         | Added in v2.1.0                                  |
+| Static GIF   | WebP                         | AVIF output is intentionally disabled for GIF    |
 
 ## Notes {#notes}
 
 ### AVIF for JPEG only {#avif-jpeg-only}
 
-AVIF conversion is supported for JPEG source images only. PNG images are intentionally excluded from AVIF conversion to preserve transparency and maintain broad compatibility. PNG images are still converted to WebP when the client supports it.
+AVIF conversion is supported for JPEG source images only. PNG and GIF images are intentionally excluded from AVIF conversion to preserve transparency and maintain broad compatibility. They are still converted to WebP when the client supports it.
 
 ### Pass-through for animated formats {#pass-through-animated}
 

@@ -10,7 +10,7 @@ The following `docker-compose.yml` shows how to run Manael alongside a local ima
 ```yaml
 services:
     manael:
-        image: ghcr.io/manaelproxy/manael:3
+        image: ghcr.io/manaelproxy/manael:3.2
         ports:
             - "8080:8080"
         environment:

@@ -46,4 +46,4 @@ These hooks only run when Manael actually converts an image. If no conversion ha
 
 ## Learn more
 
-See the post-processing hook documentation and check the release notes for the full change set in v3.2.
+See the [post-processing hook documentation]({{< relref "post-processing" >}}) and check the [release notes](https://github.com/manaelproxy/manael/releases/tag/v3.2.0) for the full change set in v3.2.

@@ -49,7 +49,24 @@ Vary: Accept
 ...
 ```
 
-AVIF conversion is intentionally disabled for PNGs to prioritize compatibility and performance. PNGs are still converted to WebP when the client supports it.
+AVIF conversion is intentionally disabled for PNG and GIF images to prioritize compatibility and performance. They are still converted to WebP when the client supports it.
+
+### When the client accepts both formats {#accept-order}
+
+Manael reads the `Accept` header from left to right and uses the first of `image/avif` (when AVIF is enabled) and `image/webp` that it finds. Quality values such as `;q=0.8` are not taken into account. Browsers that support AVIF list it before WebP, so they receive AVIF.
+
+## When Manael converts an image {#conversion-conditions}
+
+Manael converts a response only when all of the following hold. Otherwise it returns the upstream response unchanged, apart from adding `Accept` to the `Vary` header and setting `Server: Manael`.
+
+- The request method is `GET`.
+- The upstream response has the status `200 OK`.
+- The upstream `Content-Type` is exactly `image/jpeg`, `image/png`, or `image/gif`. Manael decides by this header, not by the file extension in the URL.
+- The upstream response does not carry `Cache-Control: no-transform`.
+- The client's `Accept` header includes `image/webp`, or `image/avif` when AVIF is enabled.
+- The image is not animated and is no larger than `MANAEL_MAX_IMAGE_SIZE` (20 MiB by default).
+
+If decoding or encoding fails, Manael logs the error and returns the original image.
 
 ## Request method behavior {#request-method-behavior}
 

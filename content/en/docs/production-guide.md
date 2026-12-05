@@ -25,16 +25,20 @@ For a single image URL, a correctly configured CDN will maintain distinct cache 
 - Clients that accept `image/webp` (served as WebP)
 - All other clients (served in the original format)
 
+### Query parameters in the cache key {#cache-key}
+
+Manael reads the `q` query parameter, and the `w`, `h`, and `fit` query parameters when resizing is enabled, and removes them before forwarding the request upstream. Make sure your CDN includes these parameters in its cache key; otherwise it serves one cached variant for every size and quality requested for the same path.
+
 ### CDN configuration {#cdn-configuration}
 
-Most CDNs respect the `Vary` header by default, but some require explicit configuration. Verify the following for your CDN:
+CDNs differ in how they handle `Vary: Accept`. Verify the following for your CDN:
 
-| CDN               | Action required                                                                   |
-| ----------------- | --------------------------------------------------------------------------------- |
-| Cloudflare        | Enable **Polish** or configure a Cache Rule that respects `Vary: Accept`.         |
-| Fastly            | Respect `Vary` headers by default; no additional configuration needed.            |
-| Amazon CloudFront | Create a **Cache Policy** that includes `Accept` in the list of allowed headers.  |
-| Google Cloud CDN  | Enable **cache-mode** `CACHE_ALL_STATIC` and ensure `Vary` headers are forwarded. |
+| CDN               | Action required                                                                                                                                                                                                                                                                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Cloudflare        | Cloudflare does not cache separate variants for `Vary: Accept` by default. Enable [Vary for Images](https://developers.cloudflare.com/cache/advanced-configuration/vary-for-images/) for the image extensions Manael serves, or a Cache Rule whose Vary setting normalizes `Accept`. Do not enable **Polish** on the same hostname, because it re-encodes images itself. |
+| Fastly            | Respects `Vary` by default. Consider normalizing the `Accept` request header (for example to `image/avif`, `image/webp`, or empty) so that the cache does not split into one entry per browser.                                                                                                                                                                          |
+| Amazon CloudFront | CloudFront does not vary its cache on `Vary: Accept` alone. Create a **cache policy** that includes the `Accept` header and the query strings Manael reads in the cache key.                                                                                                                                                                                             |
+| Google Cloud CDN  | Honors `Vary: Accept` without additional configuration. The default cache mode, `CACHE_ALL_STATIC`, caches image responses.                                                                                                                                                                                                                                              |
 
 Always test your CDN configuration by requesting the same URL with different `Accept` headers and confirming that each variant is cached independently.
 
@@ -48,7 +52,7 @@ This design prevents Manael from being exploited as an open proxy. Attackers can
 
 **Recommendations:**
 
-- Set `-upstream_url` to the narrowest possible scope (e.g., a specific bucket or host) rather than a broad network segment.
+- Point `-upstream_url` at an origin that serves only the images you want to expose, such as a dedicated bucket or a path prefix, rather than a host that also serves other content. A path in the upstream URL is prepended to every request path.
 - Run Manael in a network environment where outbound traffic is restricted to the upstream origin only, using firewall rules or a service mesh egress policy.
 
 ## Resource tuning {#resource-tuning}
@@ -86,8 +90,32 @@ Set `cpu` and `memory` in your task definition:
 
 ### Maximum image size {#maximum-image-size}
 
-Manael rejects upstream responses that exceed the size configured by the `MANAEL_MAX_IMAGE_SIZE` environment variable (default: 20 MiB). Lowering this value reduces peak memory usage per request and limits the impact of unexpectedly large images from the upstream origin.
+Manael converts only upstream responses no larger than the size, in bytes, set by the `MANAEL_MAX_IMAGE_SIZE` environment variable (default: `20971520`, 20 MiB). Larger responses are not rejected: they are passed through unchanged, in their original format and size. Lowering this value reduces peak memory usage per conversion and limits the impact of unexpectedly large images from the upstream origin.
 
 ```console
 MANAEL_MAX_IMAGE_SIZE=10485760 manael -http=:8080 -upstream_url=https://storage.example.com
 ```
+
+## Health checks and monitoring {#monitoring}
+
+### Health check endpoint {#health-check}
+
+Manael answers `GET /_health` with `200 OK` and the body `OK` without contacting the upstream server. Use it for load balancer health checks and for Kubernetes liveness and readiness probes. Because Manael handles this path itself, an upstream path `/_health` cannot be reached through Manael.
+
+### Metrics {#metrics}
+
+Set `MANAEL_METRICS_PORT` to serve Prometheus metrics, collected through OpenTelemetry, at `/metrics` on a separate port:
+
+```console
+MANAEL_METRICS_PORT=9090 manael -http=:8080 -upstream_url=https://storage.example.com
+```
+
+The metrics server listens on all interfaces. Keep the port reachable only from your monitoring system.
+
+### Logs {#logs}
+
+Manael writes its own messages as JSON lines and an access log in the Combined Log Format, both to standard output.
+
+### Graceful shutdown {#graceful-shutdown}
+
+On `SIGTERM` or `SIGINT`, Manael stops accepting new connections and waits up to 5 seconds for in-flight requests to finish before it exits.
