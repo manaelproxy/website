@@ -7,7 +7,22 @@
     "helpers:disableTypesNodeMajor",
     ":widenPeerDependencies",
   ],
+  packageRules: [
+    {
+      // No Go code imports the Docsy theme, so `hugo mod tidy` marks its
+      // requirement in go.mod as `// indirect`, and the gomod manager skips
+      // indirect requirements unless they are enabled.
+      description: "Update the Docsy theme, an indirect requirement in go.mod",
+      enabled: true,
+      matchDepTypes: ["indirect"],
+      matchManagers: ["gomod"],
+      matchPackageNames: ["github.com/docsy/docsy/theme"],
+    },
+  ],
   // Not combined with a value from the preset: a repository that sets this
   // array replaces it, so the full list is kept here.
-  postUpdateOptions: ["gomodTidy", "pnpmDedupe"],
+  //
+  // `gomodTidy` is left out: with no Go code in the repository, `go mod tidy`
+  // removes every requirement from go.mod, the Docsy theme included.
+  postUpdateOptions: ["pnpmDedupe"],
 }
