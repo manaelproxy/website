@@ -48,4 +48,6 @@ Run the checks for what changed, from the repository root, and do not describe a
 
 ## Build requirements
 
-The site is built with [Hugo](https://gohugo.io/) (extended edition) and the [Docsy](https://www.docsy.dev/) theme, which Hugo fetches as a Hugo Module through Go; building needs Hugo, Go, Node.js, and pnpm. The devcontainer installs them. The built site and the vanity import path Worker in `src/` are deployed together to Cloudflare Workers by `wrangler.toml`.
+The site is built with [Hugo](https://gohugo.io/) and the [Docsy](https://www.docsy.dev/) theme, which Hugo fetches as a Hugo Module through Go; building needs Hugo, Go, Node.js, and pnpm. The devcontainer installs them. Dart Sass comes from the `sass-embedded` devDependency, so Hugo finds it only when run through a pnpm script, which puts `node_modules/.bin` on `PATH`.
+
+Workers Builds takes the Hugo version from its own `HUGO_VERSION` environment variable, not from this repository; when the Hugo version in CI and the devcontainer changes, that variable has to be changed by hand to match. The built site and the vanity import path Worker in `src/` are deployed together to Cloudflare Workers by `wrangler.toml`.

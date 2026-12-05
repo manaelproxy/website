@@ -4,7 +4,7 @@ Source of [manael.org](https://manael.org/), the website of [Manael](https://git
 
 ## Development
 
-Building needs Hugo (extended edition), Go (for Hugo Modules), Node.js, and pnpm. The devcontainer provides them.
+Building needs Hugo, Go (for Hugo Modules), Node.js, and pnpm. The devcontainer provides them. Dart Sass, which Hugo needs to compile Docsy's styles, comes from the `sass-embedded` package that `pnpm install` installs; run Hugo through `pnpm build` or `pnpm dev`, which put it on `PATH`.
 
 ```console
 pnpm install
