@@ -7,7 +7,7 @@ weight: 10
 
 It is recommended to run Manael with [Docker](https://www.docker.com/). The image is published on [GitHub Container Registry (GHCR)](https://github.com/manaelproxy/manael/pkgs/container/manael) and includes libvips, so nothing else has to be installed on the host.
 
-Each release is tagged with its full version (for example `3.2.3`), its minor version (`3.2`), and `latest`. There is no major-version-only tag such as `3`. Pin a minor or full version in production so that an upgrade happens only when you change the tag.
+Each release is tagged with its full version (for example `3.2.3`), its minor version (`3.2`), and `latest`. There is no major-version-only tag such as `3`. The minor-version tag and `latest` move to each newer release they cover, so pulling `3.2` again can bring a newer patch release such as `3.2.4`. To upgrade only when you change the configuration, pin the full version or the image digest.
 
 ```console
 docker run --rm -p 8080:8080 \
