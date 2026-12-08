@@ -23,7 +23,7 @@ jobs:
 
     env:
       # renovate: datasource=github-releases depName=gohugoio/hugo versioning=semver-coerced
-      HUGO_VERSION: 0.171.1
+      HUGO_VERSION: 0.171.2
 
     # You can define any steps you want, and they will run before the agent starts.
     # If you do not check out your code, Copilot will do this for you.
