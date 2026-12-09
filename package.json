@@ -29,5 +29,5 @@
     "ultracite": "8.3.2",
     "wrangler": "4.171.0"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.27.0"
 }
