@@ -20,7 +20,7 @@
     "autoprefixer": "10.7.1",
     "bootstrap": "5.3.9",
     "lefthook": "2.3.2",
-    "oxfmt": "0.81.0",
+    "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
     "parse5": "8.1.1",
     "postcss": "8.5.34",
