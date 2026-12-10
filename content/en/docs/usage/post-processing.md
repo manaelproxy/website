@@ -108,6 +108,14 @@ proxy := manael.NewServeProxy(upstreamURL,
 
 If any of these hooks returns an error, Manael logs the failure and falls back to the original upstream response, including its original headers, instead of sending a partially processed result. This keeps request handling safe even when custom logic fails.
 
+Manael writes these records, like the record of a conversion that fails, to `slog.Default()` at ERROR, or to the logger set with `WithLogger` (added in v3.3). A failure on a request that had already ended by then, because its client went away or its deadline passed, is the client's doing rather than the proxy's, and its record is written at DEBUG.
+
+```go
+proxy := manael.NewServeProxy(upstreamURL,
+	manael.WithLogger(slog.New(slog.NewJSONHandler(os.Stderr, nil))),
+)
+```
+
 ## Important behavior {#behavior-notes}
 
 - The hook is a library API, not a command-line option or environment variable.

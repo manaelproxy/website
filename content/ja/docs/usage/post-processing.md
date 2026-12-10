@@ -108,6 +108,14 @@ proxy := manael.NewServeProxy(upstreamURL,
 
 いずれかのフックがエラーを返した場合、Manael は失敗をログに記録し、加工途中の結果ではなく、元のヘッダーを含む元のアップストリームレスポンスへフォールバックします。これにより、独自ロジックが失敗しても安全にリクエスト処理を継続できます。
 
+この記録は、変換そのものが失敗したときの記録と同じく、`slog.Default()` に ERROR レベルで書き込まれます。`WithLogger`（v3.3 で追加）でロガーを指定すると、そのロガーに書き込まれます。その時点でリクエストがすでに終わっていた場合、つまりクライアントが接続を切ったか期限を過ぎた場合は、プロキシではなくクライアント側の事情による失敗なので、DEBUG レベルで記録されます。
+
+```go
+proxy := manael.NewServeProxy(upstreamURL,
+	manael.WithLogger(slog.New(slog.NewJSONHandler(os.Stderr, nil))),
+)
+```
+
 ## 挙動上の注意点 {#behavior-notes}
 
 - このフックはコマンドラインオプションや環境変数ではなく、Go ライブラリ向け API です。
