@@ -6,7 +6,7 @@ import { INDEX_NAME, buildRecords } from "./docsearch.ts";
 
 const page = (body: string, breadcrumbs = ["Docs", "Usage"]): string => `<!doctype html>
 <html lang="en"><body>
-<nav class="td-breadcrumbs"><ol>${breadcrumbs
+<nav class="td-breadcrumbs"><ol><li class="td-breadcrumbs__item td-breadcrumbs__item--home"><a href="/" title="Manael"></a></li>${breadcrumbs
   .map((item) => `<li class="td-breadcrumbs__item">${item}</li>`)
   .join("")}</ol></nav>
 <div class="td-content">${body}</div>
@@ -15,7 +15,7 @@ const page = (body: string, breadcrumbs = ["Docs", "Usage"]): string => `<!docty
 const PAGE_URL = "https://manael.org/docs/usage/configuration/";
 
 describe("buildRecords", () => {
-  it("names the section after the first breadcrumb", () => {
+  it("names the section after the first breadcrumb below the home page", () => {
     const [record] = buildRecords(page("<h1>Configuration</h1>"), PAGE_URL);
     assert.deepEqual(record.hierarchy, {
       lvl0: "Docs",
@@ -89,7 +89,7 @@ describe("buildRecords", () => {
     assert.equal(new Set(records.map((record) => record.objectID)).size, records.length);
   });
 
-  it("skips a page without breadcrumbs or a page body", () => {
+  it("skips a page without a section or a page body", () => {
     assert.deepEqual(buildRecords(page("<h1>Categories</h1>", []), PAGE_URL), []);
     assert.deepEqual(buildRecords("<html><body><h1>Manael</h1></body></html>", PAGE_URL), []);
   });
