@@ -165,7 +165,14 @@ const radioOf = (hierarchy: Hierarchy, type: Level | "content"): Hierarchy => {
 export const buildRecords = (html: string, url: string): DocSearchRecord[] => {
   const document = parse(html);
   const body = findFirst(document, (element) => hasClass(element, ["td-content"]));
-  const breadcrumb = findFirst(document, (element) => hasClass(element, ["td-breadcrumbs__item"]));
+  // The first breadcrumb links to the home page and has no text: the section is
+  // the one after it.
+  const breadcrumb = findFirst(
+    document,
+    (element) =>
+      hasClass(element, ["td-breadcrumbs__item"]) &&
+      !hasClass(element, ["td-breadcrumbs__item--home"]),
+  );
   const section = breadcrumb === null ? "" : normalize(textOf(breadcrumb));
   if (body === null || section === "") {
     return [];
