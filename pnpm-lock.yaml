@@ -181,6 +181,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  bootstrap@5.3.9: 54f26c556b706c3b24cff9ecb409a2f786051927e33d328a4c120f51725d704f
+
 importers:
 
   .:
@@ -202,7 +205,7 @@ importers:
         version: 10.7.1(postcss@8.5.35)
       bootstrap:
         specifier: 5.3.9
-        version: 5.3.9(@popperjs/core@2.11.8)
+        version: 5.3.9(patch_hash=54f26c556b706c3b24cff9ecb409a2f786051927e33d328a4c120f51725d704f)(@popperjs/core@2.11.8)
       lefthook:
         specifier: 2.3.3
         version: 2.3.3
@@ -2884,7 +2887,7 @@ snapshots:
 
   baseline-browser-mapping@2.11.45: {}
 
-  bootstrap@5.3.9(@popperjs/core@2.11.8):
+  bootstrap@5.3.9(patch_hash=54f26c556b706c3b24cff9ecb409a2f786051927e33d328a4c120f51725d704f)(@popperjs/core@2.11.8):
     dependencies:
       '@popperjs/core': 2.11.8
 

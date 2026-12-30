@@ -10,3 +10,9 @@ allowBuilds:
   esbuild: true
   lefthook: true
   workerd: true
+
+# Bootstrap 5.3.9 calls the global color functions (red(), opacity(), ...) that
+# Dart Sass 2 removed; the patch replaces them with their sass:color equivalents.
+# Drop it once a Bootstrap release compiles with Dart Sass 2.
+patchedDependencies:
+  bootstrap@5.3.9: patches/bootstrap@5.3.9.patch
